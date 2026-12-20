@@ -73,8 +73,10 @@ chatmesh upgrade v0.2.1 --restart
 ```sh
 # 一台机器：手动下载 0.2.0 各平台二进制，发布到网内（0.1.0 的 publish 即可）
 chatmesh publish chatmesh-v0.2.0-linux-amd64
-# 每台机器：0.1.0 的 upgrade 需要写明版本
+# 其余每台机器：0.1.0 的 upgrade 需要写明版本
 chatmesh upgrade v0.2.0
+# 发布的那台：0.1.0 的 upgrade 会拒绝本机已持有的构建，直接覆盖二进制
+cp chatmesh-v0.2.0-linux-amd64 ~/.local/bin/chatmesh.new && mv ~/.local/bin/chatmesh.new ~/.local/bin/chatmesh
 # 全部替换后，逐台重启
 chatmesh down && chatmesh up -d
 ```

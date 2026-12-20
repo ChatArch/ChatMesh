@@ -75,6 +75,8 @@ To move from 0.1.0 to 0.2.0, distribute the new binary while every node still ru
 chatmesh publish chatmesh-v0.2.0-linux-amd64
 # on every machine: the 0.1.0 upgrade command needs the version spelled out
 chatmesh upgrade v0.2.0
+# on the publishing machine: the 0.1.0 upgrade refuses a build the node already holds, so replace the binary directly
+cp chatmesh-v0.2.0-linux-amd64 ~/.local/bin/chatmesh.new && mv ~/.local/bin/chatmesh.new ~/.local/bin/chatmesh
 # once all are replaced, restart each node
 chatmesh down && chatmesh up -d
 ```
