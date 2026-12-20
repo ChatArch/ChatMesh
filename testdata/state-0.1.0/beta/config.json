@@ -1,0 +1,7 @@
+{
+  "name": "beta",
+  "no_inbound": true,
+  "egress": "none",
+  "gossip_ms": 300,
+  "inbox": "/srv/chatmesh-test/files/inbox"
+}

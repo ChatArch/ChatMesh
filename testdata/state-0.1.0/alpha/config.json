@@ -1,0 +1,9 @@
+{
+  "name": "alpha",
+  "listen": "127.0.0.1:27946",
+  "egress": "none",
+  "gossip_ms": 300,
+  "block_size": 1048576,
+  "rate_limit": 1048576,
+  "conns": 2
+}

@@ -1,0 +1,24 @@
+{
+  "root": "CQ4sRHDV/P1GhXkplQSoYFfTNu/X1pEoMWFhLm6tqaY=",
+  "certs": [
+    {
+      "pub": "CQ4sRHDV/P1GhXkplQSoYFfTNu/X1pEoMWFhLm6tqaY=",
+      "name": "alpha",
+      "issued_at": 1797724672,
+      "issuer": "CQ4sRHDV/P1GhXkplQSoYFfTNu/X1pEoMWFhLm6tqaY=",
+      "sig": "AQabzK+Fw20XK5tsWcojXkMyAikNHMuYTkjcdVd+cSP14eljqHXmXugLMqDai0I2gid/VzmNCKMdGuvD4jmXDg=="
+    },
+    {
+      "pub": "fbc7jMDfMY9zUyG9SNWAsHAtYLU5uJMQyu2R8dKxoTs=",
+      "name": "beta",
+      "issued_at": 1797724672,
+      "issuer": "CQ4sRHDV/P1GhXkplQSoYFfTNu/X1pEoMWFhLm6tqaY=",
+      "sig": "Uen+065BvGQyWW7zlCAuKyU6x45A5SzGNUxp77JufGHesdHP7aAkZVeOK1W5TgJxOvBQ2FTnIvbPWAID4L4aDg=="
+    }
+  ],
+  "addrs": {
+    "37989faa514c8d99": [
+      "127.0.0.1:27946"
+    ]
+  }
+}

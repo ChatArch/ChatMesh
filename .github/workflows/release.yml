@@ -1,0 +1,35 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: VERSION matches the tag
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(tr -d ' \n' < VERSION)"
+          if [ "$want" != "$have" ]; then
+            echo "tag $GITHUB_REF_NAME but VERSION says $have" >&2
+            exit 1
+          fi
+      - name: test
+        run: go vet ./... && go test ./...
+      - name: build
+        run: VERSION="$GITHUB_REF_NAME" scripts/build.sh linux/amd64 linux/arm64 darwin/amd64 darwin/arm64
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/chatmesh-"$GITHUB_REF_NAME"-* dist/SHA256SUMS \
+            --title "ChatMesh $GITHUB_REF_NAME" --generate-notes --verify-tag

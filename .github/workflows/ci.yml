@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: test (unit + four-node integration tests)
+        run: go test ./...
+      - name: install.sh syntax
+        run: sh -n install.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: unit tests
+        run: go test ./internal/...
+      - name: build
+        run: go build -o chatmesh ./cmd/chatmesh
+      - name: smoke (init, up -d, peers, down)
+        run: |
+          export CHATMESH_HOME="$RUNNER_TEMP/chatmesh-smoke"
+          ./chatmesh version
+          ./chatmesh init --name smoke --listen 127.0.0.1:27946
+          printf '{"name":"smoke","listen":"127.0.0.1:27946","egress":"none"}\n' > "$CHATMESH_HOME/config.json"
+          ./chatmesh up -d
+          ./chatmesh peers
+          ./chatmesh status
+          ./chatmesh down

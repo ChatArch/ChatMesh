@@ -1,0 +1,22 @@
+{
+  "name": "big.bin",
+  "created": 1797724672,
+  "block_size": 1048576,
+  "files": [
+    {
+      "path": "big.bin",
+      "size": 8388608,
+      "mode": 436,
+      "blocks": [
+        "d35262854106b41ef3b3e43bb6eb3f2c5a50cb5d21833419694610c16d87e0e9",
+        "fe4dde2cac902f9ba5727a5d1b580456c22d2f4825504cecc92defa16ce299de",
+        "392dc2294d0b8fdab9df078cbfedbe303a156d4214f79a037eceb836df727ad2",
+        "f95c4c9fd4cfaba478225c7e5c398cda123c69236e75d13dcacd87aa7011e01a",
+        "be96aa350af8daf803a1f0858610d535b853dc742da955fa1888113ecf01b56b",
+        "bd83dfd6377c6f48053a8ac746c5a90bf365e454264d31b68392f85350050b2e",
+        "e12fb3c22860bdd444def795ded2fb61799d5a68cc8ee735b39cf7d01522cab1",
+        "7c6efbe58bc65c7b42983a6509157ea6ad94161ff53f9535ec3fe02e6ad7c2dc"
+      ]
+    }
+  ]
+}

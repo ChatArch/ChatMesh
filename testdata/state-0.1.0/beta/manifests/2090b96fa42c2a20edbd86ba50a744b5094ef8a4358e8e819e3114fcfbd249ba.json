@@ -1,0 +1,17 @@
+{
+  "name": "small.bin",
+  "created": 1797724672,
+  "block_size": 1048576,
+  "files": [
+    {
+      "path": "small.bin",
+      "size": 3145728,
+      "mode": 436,
+      "blocks": [
+        "cb02b295d44805ea24e0fa59089c067fa11979c2500f1f70e4ab03e11a52d08b",
+        "ba5cbdd32f05d5f2e8fda43281730762832d997d0a5ffd8a252d996a2c09ac8c",
+        "63a5082d34895e2636663298d0632ac4729602e205b14d52712c8073f7bed6a8"
+      ]
+    }
+  ]
+}

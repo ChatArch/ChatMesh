@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatMesh</title>
+<style>
+:root{--fg:#1f2328;--mute:#656d76;--line:#d8dee4;--bg:#fff;--alt:#f6f8fa;--accent:#0969da;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--off:#8c959f}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--bg)}
+header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--alt)}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .sp{flex:1}
+header .mute{color:var(--mute)}
+button{font:inherit;color:var(--accent);background:none;border:1px solid var(--line);border-radius:4px;padding:1px 8px;cursor:pointer}
+main{padding:8px 16px 32px;max-width:1400px}
+h2{font-size:13px;font-weight:600;margin:20px 0 6px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.stat{padding:6px 14px;border-right:1px solid var(--line);min-width:110px}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:16px;font-weight:600}
+.stat span{color:var(--mute);font-size:12px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{background:var(--alt);font-weight:600;color:var(--mute);font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.mute{color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;background:var(--off)}
+.dot.up,.dot.self{background:var(--ok)}.dot.down{background:var(--bad)}.dot.revoked{background:var(--off)}.dot.relay{background:var(--warn)}
+.empty{padding:8px;color:var(--mute)}
+.matrix td,.matrix th{text-align:center}
+.matrix th.obs,.matrix td.obs{text-align:left}
+.cell-direct{color:var(--ok)}.cell-relay{color:var(--warn)}.cell-down{color:var(--bad)}.cell-self,.cell-unknown{color:var(--off)}
+.bar{display:inline-block;width:80px;height:6px;background:var(--line);border-radius:3px;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.err{color:var(--bad)}
+#banner{display:none;padding:6px 16px;background:#fff8c5;border-bottom:1px solid var(--line)}
+@media (max-width:640px){main{padding:6px 8px 24px}header{padding:8px}.stat{min-width:45%;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ChatMesh</h1>
+  <span id="self" class="mono"></span>
+  <span class="sp"></span>
+  <span class="mute"><span data-t="updated"></span> <span id="updated">-</span></span>
+  <button id="lang" type="button"></button>
+</header>
+<div id="banner"></div>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <h2 data-t="members"></h2>
+  <div class="wrap"><table id="members"></table></div>
+
+  <h2 data-t="matrix"></h2>
+  <div class="mute" style="margin-bottom:4px" data-t="matrixHint"></div>
+  <div class="wrap"><table class="matrix" id="matrix"></table></div>
+
+  <h2 data-t="transfers"></h2>
+  <div class="wrap"><table id="transfers"></table></div>
+
+  <h2 data-t="downloads"></h2>
+  <div class="wrap"><table id="downloads"></table></div>
+
+  <h2 data-t="announced"></h2>
+  <div class="wrap"><table id="announced"></table></div>
+
+  <h2 data-t="catalog"></h2>
+  <div class="wrap"><table id="catalog"></table></div>
+</main>
+<script>
+"use strict";
+const T = {
+  en: {
+    updated: "updated", members: "Members", matrix: "Connection matrix", transfers: "Transfers into this node",
+    downloads: "Downloads owned by this node", announced: "Tasks announced by members", catalog: "Published content",
+    matrixHint: "Row = observer, column = peer. Each cell is the path the observer reports in its signed record.",
+    sMembers: "members", sOnline: "online", sRoot: "root", sSelf: "this node", sVersion: "version", sUptime: "up", sEgress: "egress",
+    name: "Name", state: "State", version: "Version", addrs: "Addresses", egress: "Internet", heard: "Last heard", path: "Path from here",
+    observer: "Observer \u2192 peer", id: "ID", progress: "Progress", rate: "Rate", from: "Sources", target: "Target", url: "URL",
+    node: "Node", kind: "Kind", size: "Size", files: "Files", published: "Published", holders: "Holders",
+    self: "this node", up: "up", down: "down", revoked: "revoked", yes: "yes", no: "-", noInbound: "no inbound",
+    none: "none", via: "via", stale: "stale", ago: "ago", unreachable: "cannot reach the node", partial: "partial",
+    running: "running", done: "done", failed: "failed", stopped: "stopped", download: "download", fetch: "fetch"
+  },
+  zh: {
+    updated: "更新于", members: "成员", matrix: "连接矩阵", transfers: "传入本机的传输",
+    downloads: "本机发起的下载", announced: "各节点通告的任务", catalog: "已发布内容",
+    matrixHint: "行是观察者，列是对端；每格是观察者在自己签名记录里报告的路径。",
+    sMembers: "成员", sOnline: "在线", sRoot: "根节点", sSelf: "本机", sVersion: "版本", sUptime: "运行", sEgress: "外网",
+    name: "名字", state: "状态", version: "版本", addrs: "通告地址", egress: "外网出口", heard: "最后听到", path: "本机到它的路径",
+    observer: "观察者 \u2192 对端", id: "ID", progress: "进度", rate: "速率", from: "来源", target: "目标", url: "网址",
+    node: "节点", kind: "类型", size: "大小", files: "文件数", published: "发布时间", holders: "持有者",
+    self: "本机", up: "在线", down: "离线", revoked: "已吊销", yes: "有", no: "-", noInbound: "不接受入站",
+    none: "无", via: "经", stale: "过期", ago: "前", unreachable: "连不上本机节点", partial: "部分",
+    running: "进行中", done: "完成", failed: "失败", stopped: "已停止", download: "下载", fetch: "取文件"
+  }
+};
+let lang = localStorage.getItem("chatmesh-lang") || ((navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en");
+let last = null;
+const $ = id => document.getElementById(id);
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+function bytes(n) {
+  if (n == null || n < 0) return "?";
+  const u = ["B","KiB","MiB","GiB","TiB"]; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i ? n.toFixed(1) : n) + " " + u[i];
+}
+function speed(mb) { return mb >= 1000 ? (mb / 1000).toFixed(mb % 1000 ? 1 : 0) + " Gb/s" : mb + " Mb/s"; }
+function ago(ts) {
+  if (!ts) return "-";
+  const s = Math.max(0, (Date.now() - new Date(ts).getTime()) / 1000);
+  const v = s < 60 ? Math.round(s) + "s" : s < 3600 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h";
+  return lang === "zh" ? v + t("ago") : v + " " + t("ago");
+}
+function bar(done, total) {
+  const p = total > 0 ? Math.min(100, 100 * done / total) : 0;
+  return '<span class="bar"><i style="width:' + p.toFixed(1) + '%"></i></span>' + p.toFixed(1) + "%";
+}
+function table(id, head, rows) {
+  const el = $(id);
+  if (!rows.length) { el.innerHTML = '<tr><td class="empty">' + esc(t("none")) + "</td></tr>"; return; }
+  el.innerHTML = "<thead><tr>" + head.map(h => "<th" + (h[1] ? ' class="num"' : "") + ">" + esc(t(h[0])) + "</th>").join("") +
+    "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.join("") + "</tr>").join("") + "</tbody>";
+}
+const td = (v, cls) => "<td" + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</td>";
+function stateWord(s) { return t(s) || s; }
+
+function render() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  $("lang").textContent = lang === "zh" ? "English" : "中文";
+  const s = last;
+  if (!s) return;
+  const n = s.network;
+  $("self").textContent = n.self + " · " + n.version;
+  $("updated").textContent = new Date(s.generated).toLocaleTimeString();
+  const stat = (v, k) => '<div class="stat"><b>' + esc(v) + "</b><span>" + esc(t(k)) + "</span></div>";
+  $("stats").innerHTML = stat(n.members, "sMembers") + stat(n.online, "sOnline") + stat(n.root || "-", "sRoot") +
+    stat(n.self, "sSelf") + stat(n.version, "sVersion") + stat(n.uptime, "sUptime") + stat(n.egress, "sEgress");
+
+  table("members", [["name"],["state"],["version"],["addrs"],["egress"],["heard"],["path"]], (s.members || []).map(m => [
+    td('<span class="dot ' + esc(m.state) + '"></span>' + esc(m.name) + ' <span class="mute mono">' + esc(m.id.slice(0, 8)) + "</span>"),
+    td(esc(stateWord(m.state))),
+    td(esc(m.version || "-")),
+    td(m.no_inbound ? '<span class="mute">' + esc(t("noInbound")) + "</span>" :
+      (m.addrs || []).map(a => '<span class="mono">' + esc(a.addr) + "</span>" + (a.speed ? ' <span class="mute">' + esc(speed(a.speed)) + "</span>" : "")).join("<br>") || "-"),
+    td(m.egress ? esc(t("yes")) : esc(t("no"))),
+    td(m.state === "self" ? "-" : esc(ago(m.last_heard))),
+    td(esc(m.path || "-"), "mono")
+  ]));
+
+  const mx = s.matrix || {nodes: [], rows: []};
+  const names = {}; (mx.nodes || []).forEach(x => names[x.id] = x.name);
+  const mel = $("matrix");
+  if (!(mx.rows || []).length) { mel.innerHTML = '<tr><td class="empty">' + esc(t("none")) + "</td></tr>"; }
+  else {
+    let h = '<thead><tr><th class="obs">' + esc(t("observer")) + "</th>" + mx.nodes.map(x => "<th>" + esc(x.name) + "</th>").join("") + "</tr></thead><tbody>";
+    for (const r of mx.rows) {
+      h += '<tr><td class="obs"><b>' + esc(r.name) + "</b>" + (r.stale ? ' <span class="mute">(' + esc(t("stale")) + ")</span>" : "") + "</td>";
+      for (const c of r.cells) {
+        let v = "";
+        switch (c.kind) {
+          case "self": v = "\u2014"; break;
+          case "direct": v = '<span class="dot up"></span><span class="mono">' + esc(c.addr || "") + "</span>" + (c.speed ? "<br><span class=\"mute\">" + esc(speed(c.speed)) + "</span>" : ""); break;
+          case "relay": v = '<span class="dot relay"></span>' + esc(t("via")) + " " + esc(c.via || "?"); break;
+          case "down": v = '<span class="dot down"></span>' + esc(t("down")); break;
+          default: v = "?";
+        }
+        h += '<td class="cell-' + esc(c.kind) + '">' + v + "</td>";
+      }
+      h += "</tr>";
+    }
+    mel.innerHTML = h + "</tbody>";
+  }
+
+  table("transfers", [["name"],["state"],["progress"],["size",1],["rate",1],["from"],["target"]], (s.transfers || []).map(x => [
+    td(esc(x.name)), td(esc(stateWord(x.state)) + (x.error ? ' <span class="err">' + esc(x.error) + "</span>" : x.note ? ' <span class="mute">' + esc(x.note) + "</span>" : "")),
+    td(bar(x.done, x.total)), td(esc(bytes(x.total)), "num"), td(x.state === "running" ? esc(bytes(x.rate)) + "/s" : "-", "num"),
+    td(Object.entries(x.from || {}).map(([k, v]) => esc(k) + " " + esc(bytes(v))).join(", ") || "-"), td(esc(x.root || ""), "mono")
+  ]));
+  table("downloads", [["id"],["state"],["progress"],["size",1],["from"],["url"]], (s.downloads || []).map(x => [
+    td(esc(x.id), "mono"), td(esc(stateWord(x.state)) + (x.error ? ' <span class="err">' + esc(x.error) + "</span>" : "")),
+    td(bar(x.done, x.size)), td(esc(bytes(x.size)), "num"),
+    td(Object.entries(x.by_helper || {}).map(([k, v]) => esc(k) + " " + esc(bytes(v))).join(", ") || "-"), td(esc(x.url), "mono")
+  ]));
+  table("announced", [["node"],["kind"],["name"],["progress"],["rate",1]], (s.announced || []).map(x => [
+    td(esc(x.node)), td(esc(t(x.kind))), td(esc(x.name), x.kind === "download" ? "mono" : ""),
+    td(x.total ? bar(x.done, x.total) : "-"), td(x.rate ? esc(bytes(x.rate)) + "/s" : "-", "num")
+  ]));
+  table("catalog", [["name"],["size",1],["files",1],["id"],["published"],["holders"]], (s.catalog || []).map(x => [
+    td(esc(x.name)), td(esc(bytes(x.size)), "num"), td(esc(x.files), "num"), td(esc(x.id.slice(0, 16)), "mono"),
+    td(esc(new Date(x.created * 1000).toLocaleString())),
+    td((x.holders || []).map(h => '<span class="dot ' + (h.alive ? "up" : "down") + '"></span>' + esc(h.name) + (h.complete ? "" : " (" + esc(t("partial")) + ")")).join(" "))
+  ]));
+}
+
+async function poll() {
+  try {
+    const r = await fetch("api/status", {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+    last = await r.json();
+    $("banner").style.display = "none";
+  } catch (e) {
+    $("banner").textContent = t("unreachable") + ": " + e.message;
+    $("banner").style.display = "block";
+  }
+  render();
+}
+$("lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; localStorage.setItem("chatmesh-lang", lang); render(); });
+render();
+poll();
+setInterval(poll, 5000);
+</script>
+</body>
+</html>

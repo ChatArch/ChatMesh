@@ -1,0 +1,93 @@
+site_name: ChatMesh 文档
+site_url: https://arch.gh.wzhecnu.cn/ChatMesh/
+repo_url: https://github.com/ChatArch/ChatMesh
+repo_name: ChatArch/ChatMesh
+edit_uri: edit/main/docs/
+docs_dir: docs/
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.action.edit
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: zh
+          default: true
+          name: 中文
+          build: true
+          site_name: ChatMesh 文档
+        - locale: en
+          name: English
+          build: true
+          site_name: ChatMesh Documentation
+          nav_translations:
+            首页: Home
+            入门: Getting started
+            安装: Install
+            快速上手: Quick start
+            场景: Scenarios
+            参考: Reference
+            命令参考: Commands
+            配置参考: Configuration
+            运维: Operation
+            状态网页: Status page
+            升级与分发: Upgrades and releases
+            常见问题与排错: FAQ and troubleshooting
+            原理: How it works
+            网络路径: Network paths
+            安全模型: Security model
+            设计与协议: Design and protocol
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.inlinehilite
+  - pymdownx.highlight:
+      anchor_linenums: true
+extra:
+  alternate:
+    - name: 中文
+      link: /ChatMesh/
+      lang: zh
+    - name: English
+      link: /ChatMesh/en/
+      lang: en
+nav:
+  - 首页: index.md
+  - 入门:
+      - 安装: install.md
+      - 快速上手: quickstart.md
+      - 场景: scenarios.md
+  - 参考:
+      - 命令参考: commands.md
+      - 配置参考: config.md
+  - 运维:
+      - 状态网页: web.md
+      - 升级与分发: upgrade.md
+      - 常见问题与排错: faq.md
+  - 原理:
+      - 网络路径: network.md
+      - 安全模型: security.md
+      - 设计与协议: design.md
