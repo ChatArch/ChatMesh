@@ -23,6 +23,12 @@ or, with Go 1.23+:
 go install github.com/ChatArch/ChatMesh/cmd/chatmesh@latest
 ```
 
+With Python tooling (the wheel carries only the binary; the PyPI package is `chatmesh-cli`, the command is `chatmesh`):
+
+```sh
+uv tool install chatmesh-cli    # or: pipx install chatmesh-cli, pip install --user chatmesh-cli
+```
+
 ## Quick start
 
 ```sh

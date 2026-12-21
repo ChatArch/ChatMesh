@@ -23,6 +23,12 @@ curl -fsSL https://raw.githubusercontent.com/ChatArch/ChatMesh/main/install.sh |
 go install github.com/ChatArch/ChatMesh/cmd/chatmesh@latest
 ```
 
+用 Python 工具装（wheel 里只有这个二进制；PyPI 包名是 `chatmesh-cli`，命令仍是 `chatmesh`）：
+
+```sh
+uv tool install chatmesh-cli    # 或 pipx install chatmesh-cli、pip install --user chatmesh-cli
+```
+
 ## 上手
 
 ```sh

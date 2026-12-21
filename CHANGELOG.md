@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Python wheels that carry only the binary: `pip install chatmesh-cli`,
+  `uv tool install chatmesh-cli` or `pipx install chatmesh-cli` put the
+  `chatmesh` command on PATH (Linux and macOS, amd64 and arm64). Built by
+  `scripts/build-wheels.py` in the release workflow, attached to the GitHub
+  release and published to PyPI.
+
 ## 0.2.0
 
 Nodes of 0.1.0 and 0.2.0 do not talk to each other (protocol 2): upgrade all

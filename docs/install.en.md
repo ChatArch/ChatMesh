@@ -44,6 +44,21 @@ curl -fsSL http://10.0.0.10:8000/install.sh | CHATMESH_BASE_URL=http://10.0.0.10
 
 Once one member is running, the simpler route for the remaining machines is to install any version and then pull newer builds from inside the network with `chatmesh upgrade`; see [Upgrades and releases](upgrade.md).
 
+## pip / uv / pipx
+
+The PyPI package is `chatmesh-cli` (the name `chatmesh` belongs to an unrelated project); the installed command is `chatmesh`. The wheel carries the same static binary as the release, no Python code and no dependencies, for Linux and macOS on amd64 and arm64.
+
+```sh
+uv tool install chatmesh-cli
+# or
+pipx install chatmesh-cli
+pip install --user chatmesh-cli
+```
+
+A machine that cannot reach PyPI but has a mirror configured uses the same commands. You can also download the `.whl` for your platform from the GitHub release, copy it over and run `pip install ./chatmesh_cli-*.whl`.
+
+Upgrade with the same tool (`uv tool upgrade chatmesh-cli`, `pip install -U chatmesh-cli`). `chatmesh upgrade` also works: it replaces the binary file itself, after which the version pip records no longer matches.
+
 ## go install
 
 With Go 1.23 or later:

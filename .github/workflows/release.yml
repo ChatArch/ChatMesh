@@ -31,5 +31,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/chatmesh-"$GITHUB_REF_NAME"-* dist/SHA256SUMS \
+          python3 scripts/build-wheels.py "$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" dist/chatmesh-"$GITHUB_REF_NAME"-* dist/SHA256SUMS dist/wheels/*.whl \
             --title "ChatMesh $GITHUB_REF_NAME" --generate-notes --verify-tag
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels
+          path: dist/wheels/*.whl
+
+  # The same binaries as wheels on PyPI (package chatmesh-cli, command chatmesh).
+  # Uses PyPI trusted publishing: the project must list this repository and
+  # workflow (release.yml) as a publisher. A failure here leaves the GitHub
+  # release intact.
+  pypi:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

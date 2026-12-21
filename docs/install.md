@@ -44,6 +44,21 @@ curl -fsSL http://10.0.0.10:8000/install.sh | CHATMESH_BASE_URL=http://10.0.0.10
 
 网络里已经有一台装好的成员后，其余机器更简单的办法是先装任意一个版本，再用 `chatmesh upgrade` 从网内取新版本，见[升级与分发](upgrade.md)。
 
+## pip / uv / pipx
+
+PyPI 上的包名是 `chatmesh-cli`（`chatmesh` 这个名字属于另一个无关项目），装出来的命令是 `chatmesh`。wheel 里只有与 Release 相同的静态二进制，没有 Python 代码，也没有依赖；支持 Linux 和 macOS 的 amd64、arm64。
+
+```sh
+uv tool install chatmesh-cli
+# 或
+pipx install chatmesh-cli
+pip install --user chatmesh-cli
+```
+
+连不上 PyPI 但配了镜像源的机器照常用这几条命令。也可以从 GitHub Release 下载对应平台的 `.whl`，拷到目标机器后 `pip install ./chatmesh_cli-*.whl`。
+
+用这种方式装的，升级也用同一个工具（`uv tool upgrade chatmesh-cli`、`pip install -U chatmesh-cli`）。`chatmesh upgrade` 同样可用，它直接替换二进制文件，此后 pip 记录的版本号会与实际不一致。
+
 ## go install
 
 有 Go 1.23 或更新版本时：
