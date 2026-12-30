@@ -39,6 +39,7 @@ The first frame after the handshake is HELLO, in which both sides exchange and c
 | `offer` | used by `send`: ask the peer to fetch a manifest from us |
 | `fstatus` | progress of a receive on the peer's side |
 | `dl.claim`, `dl.probe`, `dl.seg`, `dl.fail` | pooled download: claim, report probe result, take and upload a segment, report a failure |
+| `https-connect` | Request [HTTPS egress](config.md#https-connect). After the `connected` frame the connection carries a bidirectional byte stream |
 | `relay`, `relayed` | ask for a relay; the relay tells the target a relayed link is arriving |
 
 ## Spreading member state

@@ -11,6 +11,8 @@ ChatMesh 是内网里几台机器之间的对等文件工具。每台机器跑�
 
 没有中心服务器。单个静态二进制，只用 Go 标准库，支持 Linux 和 macOS（amd64、arm64）。
 
+自行管理下载的应用可以通过本机 Unix 控制套接字请求 [`https-connect`](https://arch.gh.wzhecnu.cn/ChatMesh/config/#https-connect)。直连的对端提供到指定域名的网络出口，应用负责 TLS 握手和服务器证书校验。此功能默认关闭。
+
 ## 安装
 
 ```sh

@@ -75,7 +75,7 @@ type peerState struct {
 }
 
 // PeerStats are byte counters for one peer. Wire counts every byte on direct
-// links (TLS included); Data counts only file payload (blocks, segments).
+// links (TLS included); Data counts blocks, segments and tunneled TLS payload.
 type PeerStats struct {
 	Wire           wire.Counters
 	DataRx, DataTx atomicInt
@@ -259,7 +259,7 @@ func (n *Node) StatsFor(id string) *PeerStats {
 	return s
 }
 
-// AddData counts file payload exchanged with a peer.
+// AddData counts payload exchanged with a peer.
 func (n *Node) AddData(id string, rx, tx int64) {
 	s := n.StatsFor(id)
 	s.DataRx.Add(rx)

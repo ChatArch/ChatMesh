@@ -39,6 +39,7 @@
 | `offer` | `send` 用：请对方按清单来取 |
 | `fstatus` | 查询对方那边一次接收的进度 |
 | `dl.claim`、`dl.probe`、`dl.seg`、`dl.fail` | 合力下载：认领、回报探测结果、领段并上传、报告失败 |
+| `https-connect` | 请求[应用的 HTTPS 出口](config.md#https-connect)。收到 `connected` 帧后，该连接改为双向字节流 |
 | `relay`、`relayed` | 请求中转；中转机通知目标有一条中转链路到来 |
 
 ## 成员状态的传播

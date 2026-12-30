@@ -27,6 +27,7 @@ type ctlReq struct {
 	Cmd    string `json:"cmd"`
 	Path   string `json:"path,omitempty"`
 	Peer   string `json:"peer,omitempty"`
+	Host   string `json:"host,omitempty"`
 	To     string `json:"to,omitempty"`
 	Query  string `json:"query,omitempty"`
 	URL    string `json:"url,omitempty"`
@@ -58,6 +59,7 @@ type daemon struct {
 	ts      *transfer.Service
 	js      *job.Service
 	rs      *relay.Stats
+	https   *relay.HTTPS
 	stop    context.CancelFunc
 	started time.Time
 }
@@ -78,6 +80,7 @@ func runDaemon(p mesh.Paths) error {
 	d.ts.Install()
 	d.js = job.New(n)
 	d.js.Install()
+	d.https = relay.InstallHTTPS(n, d.js.Egress())
 
 	sock := p.Socket()
 	if c, err := net.Dial("unix", sock); err == nil {
@@ -141,6 +144,18 @@ func (d *daemon) handleCtl(ctx context.Context, conn net.Conn) {
 	defer stop()
 	var req ctlReq
 	if err := json.NewDecoder(conn).Decode(&req); err != nil {
+		return
+	}
+	// An upgraded socket must have exactly one reader. In particular, the
+	// ordinary disconnect watcher below must not consume a byte of ClientHello.
+	if req.Cmd == "https-connect" {
+		enc := json.NewEncoder(conn)
+		err := d.https.Connect(ctx, req.Peer, req.Host, conn, func() error {
+			return enc.Encode(ctlEvent{Type: "connected"})
+		})
+		if err != nil {
+			enc.Encode(ctlEvent{Type: "error", Text: err.Error()})
+		}
 		return
 	}
 	rctx, cancel := context.WithCancel(ctx)
