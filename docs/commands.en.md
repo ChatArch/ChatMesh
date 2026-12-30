@@ -126,7 +126,7 @@ The `PATH` column shows where data actually flows, e.g. `direct 10.10.0.11 (1000
 chatmesh status [--json]
 ```
 
-This node's name, ID, version, uptime, listen address, egress mode and state directory; transfers being received; download jobs owned by this node; bytes per peer (`WIRE` is all traffic on direct links including TLS, `DATA` is file payload only); relay counters.
+Shows the node's name, ID, version, uptime, listen address, egress mode, state directory, incoming transfers, local download jobs and relay counters. For each peer, `WIRE` counts all traffic on direct links including TLS. `DATA` counts file payload and adds the application's TLS bytes when each `https-connect` stream closes.
 
 ### web
 
@@ -240,4 +240,5 @@ chatmesh v0.2.0 (go1.23.4, linux/amd64)
 | Variable | Effect |
 |---|---|
 | `CHATMESH_HOME` | state directory, default `~/.chatmesh` |
+| `CHATMESH_HTTPS_PEERS`, `CHATMESH_HTTPS_HOSTS` | read by the egress node at startup. See [HTTPS egress for applications](config.md#https-connect) |
 | `CHATMESH_VERSION`, `CHATMESH_BIN_DIR`, `CHATMESH_BASE_URL` | used only by `install.sh`; see [Install](install.md) |

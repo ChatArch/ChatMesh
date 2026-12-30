@@ -11,6 +11,8 @@ ChatMesh is a peer-to-peer file tool for a small group of machines on a private 
 
 There is no central server. ChatMesh is a single static binary built only on the Go standard library, for Linux and macOS (amd64, arm64).
 
+Applications that handle their own downloads can use [`https-connect`](https://arch.gh.wzhecnu.cn/ChatMesh/en/config/#https-connect) on the local Unix control socket. A directly connected peer provides the network path to an approved host. The application performs TLS and verifies the server certificate. This feature is off by default.
+
 ## Install
 
 ```sh

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Added an opt-in `https-connect` request on the local control socket.
+  An authorized application can reach approved hosts on public IPv4 TCP
+  port 443 through a directly connected peer. The application handles TLS,
+  HTTP and file assembly. Only the requesting and egress nodes need an
+  upgrade from 0.2.x. The pooled download protocol is unchanged.
+
 ## 0.2.1
 
 - Python wheels that carry only the binary: `pip install chatmesh-cli`,

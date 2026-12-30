@@ -126,7 +126,7 @@ chatmesh peers [--json]
 chatmesh status [--json]
 ```
 
-本节点名字、ID、版本、运行时长、监听地址、出口方式、状态目录；正在接收的传输；本机发起的下载任务；每个对端的字节计数（`WIRE` 是直连链路上的全部流量，含 TLS；`DATA` 只算文件数据）；中转统计。
+显示本节点的名字、ID、版本、运行时长、监听地址、出口方式、状态目录、接收中的传输、本机发起的下载任务和中转统计。每个对端的 `WIRE` 统计直连链路的全部流量，含 TLS。`DATA` 统计文件数据，并在每条 `https-connect` 连接关闭后计入转发的应用 TLS 字节。
 
 ### web
 
@@ -240,4 +240,5 @@ chatmesh v0.2.0 (go1.23.4, linux/amd64)
 | 变量 | 作用 |
 |---|---|
 | `CHATMESH_HOME` | 状态目录，默认 `~/.chatmesh` |
+| `CHATMESH_HTTPS_PEERS`、`CHATMESH_HTTPS_HOSTS` | 出口节点启动时读取，见[应用的 HTTPS 出口](config.md#https-connect) |
 | `CHATMESH_VERSION`、`CHATMESH_BIN_DIR`、`CHATMESH_BASE_URL` | 只供 `install.sh` 使用，见[安装](install.md) |

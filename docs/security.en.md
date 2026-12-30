@@ -1,6 +1,6 @@
 # Security model
 
-ChatMesh is meant for a small set of machines that belong to one person or one team. It ensures that only members can connect, that traffic between members is encrypted, and that data arrives intact. It does not separate permissions between members.
+ChatMesh is meant for a small set of machines that belong to one person or one team. It authenticates members, encrypts traffic between them and checks file integrity. File operations rely on mutual trust. [HTTPS egress for applications](config.md#https-connect) has additional controls by member ID and domain.
 
 ## Identity
 
@@ -60,6 +60,7 @@ So a member can describe itself truthfully or not, but it cannot forge another m
 
 ## Known limits
 
+- `https-connect` checks membership, the destination name and its resolved addresses at connection time. The egress node does not inspect the TLS server name or HTTP requests inside the stream. Several sites may share an IP, so authorize only trusted requesting nodes.
 - **Members trust each other fully.** Any member can use `send` to write files onto another member, into any directory the receiving user can write. Only add machines you are willing to give that power.
 - Any member can issue invites; there is no restriction on who may invite.
 - Published manifests are visible to and fetchable by every member. There is no per-file access control.

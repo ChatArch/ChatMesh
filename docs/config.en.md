@@ -64,6 +64,31 @@ Values of `egress`:
 
 `auto` probes only once, at startup. If the machine's internet access changes, restart the node or set `direct` / `none` explicitly. If the built-in probe address is unreachable on your network, set `egress_probe` to an address whose reachability means "internet works".
 
+## HTTPS egress for applications {#https-connect}
+
+An application can use a directly connected peer's internet connection while handling login, HTTP requests, byte ranges and file writes itself. Upgrade the requesting node and the egress node to 0.3.0 or later. Other 0.2.x nodes can keep running. The existing `chatmesh download` workflow is unchanged.
+
+This feature is off by default. Check that `chatmesh status` reports `direct` egress on the exit node. Find the requesting node's full ID with `chatmesh peers`. Set both environment variables **on the egress node process**, then restart that node. An empty list denies all requests.
+
+| Environment variable | Example value | Matching rules |
+|---|---|---|
+| `CHATMESH_HTTPS_PEERS` | `0123456789abcdef` | Comma-separated IDs of members that may request a connection. Use all 16 lowercase hex digits for each ID |
+| `CHATMESH_HTTPS_HOSTS` | `cdn.example.org,media.example.org` | Comma-separated ASCII domains. Each entry includes the domain and its subdomains. Omit wildcards, trailing dots and ports |
+
+The egress node checks all IPv4 answers and connects only to a public address from that lookup on TCP port 443. The two nodes must connect directly. Each node can handle up to 32 connections across both roles. Each stream lasts at most 10 minutes.
+
+### Opening a connection
+
+Send one line of JSON to the requesting node's Unix control socket `ctl.sock` (mode `0600`). Set `peer` to the egress member's name or ID. The `https-connect` operation is available only through this socket.
+
+```json
+{"cmd":"https-connect","peer":"gpu1","host":"edge.cdn.example.org"}
+```
+
+Read the entire response line before sending any data. After `{"type":"connected"}`, start TLS on the same socket using `host` as the server name. Verify the server certificate before sending HTTP requests. On `type=error` or disconnect, close the socket. The application decides whether to retry.
+
+The egress node sees the hostname, destination IP and traffic volume. With correctly verified TLS, the URL path, query string, cookies and content remain encrypted in transit through that node. This operation creates no download job and stores no URL in job records.
+
 ## Status page and upgrades
 
 | Key | Type | Default | Meaning |
